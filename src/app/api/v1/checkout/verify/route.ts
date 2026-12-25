@@ -13,7 +13,7 @@ import {
   deductUnreservedOrderStock,
 } from "@/lib/server/inventory";
 import {
-  isRazorpayConfigured,
+  isSandboxPaymentAllowed,
   verifyRazorpayCheckoutSignature,
 } from "@/lib/server/razorpay";
 
@@ -70,9 +70,9 @@ export async function POST(req: Request) {
     );
   }
 
-  const configured = isRazorpayConfigured();
+  const sandboxAllowed = isSandboxPaymentAllowed();
   const devSandboxAccepted =
-    !configured &&
+    sandboxAllowed &&
     Boolean(order.razorpayOrderId?.startsWith("order_dev_")) &&
     d.razorpaySignature === "DEV_TEST_SIGNATURE";
 

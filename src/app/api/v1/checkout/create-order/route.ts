@@ -25,7 +25,11 @@ import {
   STORE_PICKUP_WINDOW_MS,
   getShopPickupDetails,
 } from "@/lib/server/order-utils";
-import { getRazorpayClient, isRazorpayConfigured } from "@/lib/server/razorpay";
+import {
+  getRazorpayClient,
+  isRazorpayConfigured,
+  isSandboxPaymentAllowed,
+} from "@/lib/server/razorpay";
 
 export async function POST(req: Request) {
   const auth = await requireAuth(req);
@@ -107,6 +111,13 @@ export async function POST(req: Request) {
 
   const data = parsed.data;
   const isStorePickup = !shop.razorpayEnabled;
+
+  if (!isStorePickup && !isRazorpayConfigured() && !isSandboxPaymentAllowed()) {
+    return jsonError(
+      "Online Razorpay credentials are not configured yet. Switch Razorpay Online Payment Mode OFF in Admin Settings to accept Store Pickup orders, or configure live Razorpay keys.",
+      503
+    );
+  }
 
   let shippingSnapshot: AddressSnapshot | null = null;
   let billingSnapshot: AddressSnapshot | null = null;
