@@ -112,15 +112,26 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="mt-7 grid grid-cols-2 gap-3.5 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-4">
-            {cardProducts.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                isWholesaleActive={isWholesaleActive}
-              />
-            ))}
-          </div>
+          {cardProducts.length === 0 ? (
+            <div className="mt-7 rounded-sm border border-[#E2E0D8] bg-white p-8 text-center">
+              <p className="text-base font-bold text-[#1A1A1A]">
+                No products published yet
+              </p>
+              <p className="mt-1 text-xs sm:text-sm text-[#5C6460]">
+                Products added from the Admin Catalog will appear here.
+              </p>
+            </div>
+          ) : (
+            <div className="mt-7 grid grid-cols-2 gap-3.5 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-4">
+              {cardProducts.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  isWholesaleActive={isWholesaleActive}
+                />
+              ))}
+            </div>
+          )}
         </div>
       </section>
     </StorefrontShell>

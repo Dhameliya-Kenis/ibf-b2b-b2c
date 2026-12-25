@@ -51,7 +51,11 @@ export function HeroShowcase({
 
       <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-4 py-9 sm:px-6 sm:py-12 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-16">
         {/* Left: Futuristic Editorial Typography & Telemetry */}
-        <div className="lg:col-span-6 space-y-5 sm:space-y-6">
+        <div
+          className={`${
+            active ? "lg:col-span-6" : "lg:col-span-10 max-w-2xl"
+          } space-y-5 sm:space-y-6`}
+        >
           <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-3 py-1 text-[10px] sm:text-[11px] font-semibold tracking-wider text-[#FAF9F6]/90 backdrop-blur-md">
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#4ADE80] opacity-75" />

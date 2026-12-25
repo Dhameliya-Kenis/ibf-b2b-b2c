@@ -152,16 +152,22 @@ export default async function CatalogPage({
         {cardProducts.length === 0 ? (
           <div className="py-20 text-center">
             <p className="text-lg font-bold text-[#1A1A1A]">
-              No matching liquid products found
+              {allProducts.length === 0
+                ? "No products published yet"
+                : "No matching liquid products found"}
             </p>
             <p className="mt-1 text-sm text-[#5C6460]">
-              Try clearing your search filter or browsing another category.
+              {allProducts.length === 0
+                ? "New IBF liquid products will appear here once added in Admin."
+                : "Try clearing your search filter or browsing another category."}
             </p>
-            <Link href="/products">
-              <Button className="mt-5" variant="outline">
-                Reset Filters
-              </Button>
-            </Link>
+            {allProducts.length > 0 && (
+              <Link href="/products">
+                <Button className="mt-5" variant="outline">
+                  Reset Filters
+                </Button>
+              </Link>
+            )}
           </div>
         ) : (
           <div className="mt-8 grid grid-cols-2 gap-3.5 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-4">
