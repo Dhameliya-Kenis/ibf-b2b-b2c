@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { getServerSession } from "next-auth";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 import { authOptions } from "@/lib/server/auth";
+import { getSellerEnvConfig } from "@/lib/server/env";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -33,7 +35,11 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const session = await getServerSession(authOptions);
+  await connection();
+  const [session, sellerEnv] = await Promise.all([
+    getServerSession(authOptions),
+    Promise.resolve(getSellerEnvConfig()),
+  ]);
 
   return (
     <html
@@ -41,7 +47,15 @@ export default async function RootLayout({
       className={`${inter.variable} ${jakarta.variable} ${jetbrains.variable}`}
     >
       <body className="min-h-screen bg-[#FAF9F6] text-[#1A1A1A] antialiased">
-        <Providers session={session}>{children}</Providers>
+        <Providers
+          session={session}
+          sellerInfo={{
+            legalName: sellerEnv.legalName,
+            gstin: sellerEnv.gstin,
+          }}
+        >
+          {children}
+        </Providers>
       </body>
     </html>
   );

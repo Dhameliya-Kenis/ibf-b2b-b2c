@@ -282,7 +282,7 @@ export default function AdminSettingsPage() {
                         setShopPickupAddress(e.target.value);
                         setSavedMsg(null);
                       }}
-                      placeholder="Plot 18, Industrial Formulation Park, Maharashtra 411001"
+                      placeholder="Enter your shop or warehouse pickup address"
                       className="pl-9"
                     />
                   </div>

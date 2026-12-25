@@ -1,17 +1,43 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
-import { IbfLogo } from "@/components/ui/ibf-logo";
+import { useSellerInfo } from "@/components/providers";
 
 export function Footer() {
+  const seller = useSellerInfo();
+  const legalName = seller.legalName || "Ilentine Beltin Filtec";
+
   return (
     <footer className="border-t border-[#E2E0D8] bg-[#1A1A1A] text-[#FAF9F6]">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
           <div className="md:col-span-2">
-            <IbfLogo tone="light" subtitle="ILENTINE BELTIN FILTEC" />
-            <p className="mt-3 font-mono text-xs text-[#FAF9F6]/60">
-              GSTIN: 27AABCI1234F1Z5
-            </p>
+            <div className="flex items-center gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/ibf-logo.png"
+                alt="IBF Logo"
+                className="h-10 w-auto rounded-sm object-contain sm:h-11"
+              />
+              <span className="inline-flex flex-col leading-none">
+                <span
+                  className="text-lg font-extrabold tracking-tight text-[#FAF9F6] sm:text-xl"
+                  style={{
+                    fontFamily:
+                      "'Plus Jakarta Sans', var(--font-sans), sans-serif",
+                  }}
+                >
+                  {legalName}
+                </span>
+                <span className="mt-1.5 h-[2px] w-full rounded-full bg-[#D93855]" />
+              </span>
+            </div>
+            {seller.gstin ? (
+              <p className="mt-3 font-mono text-xs text-[#FAF9F6]/70">
+                GSTIN: {seller.gstin}
+              </p>
+            ) : null}
           </div>
 
           <div>

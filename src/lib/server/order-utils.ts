@@ -1,3 +1,4 @@
+import { getSellerEnvConfig } from "./env";
 import { prisma } from "./prisma";
 import {
   getCachedStoreConfig,
@@ -10,19 +11,13 @@ export const STORE_PICKUP_WINDOW_MS =
 
 export async function getShopPickupDetails() {
   const config = await getCachedStoreConfig();
-  const legalName =
-    process.env.SELLER_LEGAL_NAME || "Ilentine Beltin Filtec";
-  const gstin = process.env.SELLER_GSTIN || "27AABCI1234F1Z5";
-  const stateCode = process.env.WAREHOUSE_STATE_CODE || "27";
-  const address =
-    config.shopPickupAddress?.trim() ||
-    process.env.SELLER_ADDRESS ||
-    "Plot 18, Industrial Formulation Park, Maharashtra 411001";
+  const seller = getSellerEnvConfig();
+  const address = config.shopPickupAddress?.trim() || seller.address;
 
   return {
-    legalName,
-    gstin,
-    stateCode,
+    legalName: seller.legalName,
+    gstin: seller.gstin,
+    stateCode: seller.stateCode,
     address,
     razorpayEnabled: config.razorpayEnabled,
     pickupWindowDays: STORE_PICKUP_WINDOW_DAYS,

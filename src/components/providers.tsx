@@ -58,6 +58,20 @@ interface CartContextValue {
 
 const CartContext = createContext<CartContextValue | null>(null);
 
+export interface SellerInfo {
+  legalName: string;
+  gstin: string;
+}
+
+const SellerInfoContext = createContext<SellerInfo>({
+  legalName: "Ilentine Beltin Filtec",
+  gstin: "",
+});
+
+export function useSellerInfo() {
+  return useContext(SellerInfoContext);
+}
+
 function CartProviderInner({ children }: { children: React.ReactNode }) {
   const { status } = useSession();
   const pathname = usePathname();
@@ -446,13 +460,19 @@ function CartProviderInner({ children }: { children: React.ReactNode }) {
 export function Providers({
   children,
   session,
+  sellerInfo,
 }: {
   children: React.ReactNode;
   session?: Session | null;
+  sellerInfo?: SellerInfo;
 }) {
   return (
     <SessionProvider session={session} refetchOnWindowFocus={false}>
-      <CartProviderInner>{children}</CartProviderInner>
+      <SellerInfoContext.Provider
+        value={sellerInfo ?? { legalName: "Ilentine Beltin Filtec", gstin: "" }}
+      >
+        <CartProviderInner>{children}</CartProviderInner>
+      </SellerInfoContext.Provider>
     </SessionProvider>
   );
 }

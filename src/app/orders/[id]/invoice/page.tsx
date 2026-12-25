@@ -6,10 +6,10 @@ import { prisma } from "@/lib/server/prisma";
 import { getAuthContext } from "@/lib/server/auth";
 import { formatPaiseInWords } from "@/lib/core/format";
 import type { AddressSnapshot } from "@/lib/core/types";
+import { getSellerEnvConfig } from "@/lib/server/env";
 import { discardExpiredPickupOrders } from "@/lib/server/order-utils";
 import { PrintInvoiceButton } from "@/components/storefront/PrintInvoiceButton";
 import { Button } from "@/components/ui/button";
-import { IbfCrestSvg } from "@/components/ui/ibf-logo";
 
 export const dynamic = "force-dynamic";
 
@@ -120,14 +120,12 @@ export default async function OrderInvoicePage({
   const shipping = order.shippingAddressJson as unknown as AddressSnapshot;
   const billing = order.billingAddressJson as unknown as AddressSnapshot;
 
-  const sellerName =
-    process.env.SELLER_LEGAL_NAME || "Ilentine Beltin Filtec";
-  const sellerGstin = process.env.SELLER_GSTIN || "27AABCI1234F1Z5";
-  const sellerPan = sellerGstin.slice(2, 12);
+  const seller = getSellerEnvConfig();
+  const sellerName = seller.legalName || "Ilentine Beltin Filtec";
+  const sellerGstin = seller.gstin;
+  const sellerPan = sellerGstin.length >= 12 ? sellerGstin.slice(2, 12) : "—";
   const sellerAddress =
-    storeConfig?.shopPickupAddress?.trim() ||
-    process.env.SELLER_ADDRESS ||
-    "Plot 18, Industrial Formulation Park, Maharashtra 411001";
+    storeConfig?.shopPickupAddress?.trim() || seller.address;
 
   const qrDataUrl = await QRCode.toDataURL(
     `IBF Tax Invoice | Invoice #${order.orderNumber} | GSTIN: ${sellerGstin} | Date: ${formatDateDdMmYyyy(order.createdAt)} | Grand Total: INR ${formatNumberInr(order.grandTotalPaise)}`,
@@ -464,7 +462,12 @@ export default async function OrderInvoicePage({
               )}
             </div>
             <div className="flex items-center gap-2 text-right">
-              <IbfCrestSvg className="h-5 w-8" color="#D93855" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/ibf-logo.png"
+                alt="IBF Logo"
+                className="h-7 w-auto object-contain"
+              />
               <div className="leading-tight">
                 <p className="text-xs font-extrabold text-[#111111]">
                   IBF Thank You!

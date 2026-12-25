@@ -11,8 +11,10 @@ import type {
 } from "@/lib/core/types";
 import type { AuthUser } from "./auth";
 
+import { getSellerEnvConfig } from "@/lib/server/env";
+
 export function getSellerStateCode(): string {
-  return process.env.WAREHOUSE_STATE_CODE?.trim() || "27";
+  return getSellerEnvConfig().stateCode;
 }
 
 export async function resolveCartOwner(params: {

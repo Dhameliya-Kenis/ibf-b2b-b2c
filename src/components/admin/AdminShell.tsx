@@ -12,7 +12,6 @@ import {
   ShoppingCart,
   SlidersHorizontal,
 } from "lucide-react";
-import { IbfLogo } from "@/components/ui/ibf-logo";
 
 const NAV_ITEMS = [
   { href: "/admin", label: "Catalog", icon: Package },
@@ -43,9 +42,23 @@ export function AdminShell({
           <div className="flex items-center gap-6">
             <Link
               href="/admin"
-              className="flex items-center font-extrabold tracking-tight text-[#1A1A1A]"
+              className="flex items-center gap-2.5 font-extrabold tracking-tight text-[#1A1A1A]"
             >
-              <IbfLogo tone="dark" compact subtitle="Admin Console" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/ibf-logo.png"
+                alt="IBF Logo"
+                className="h-8 w-auto object-contain"
+              />
+              <span className="inline-flex flex-col leading-none">
+                <span className="text-sm font-extrabold tracking-tight text-[#1A1A1A]">
+                  Ilentine Beltin Filtec
+                </span>
+                <span className="mt-1 h-[2px] w-full rounded-full bg-[#D93855]" />
+              </span>
+              <span className="rounded-sm bg-[#F3F1EA] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#5C6460]">
+                Admin
+              </span>
             </Link>
 
             <nav className="hidden items-center gap-1 md:flex">

@@ -1,9 +1,10 @@
 import crypto from "crypto";
 import Razorpay from "razorpay";
+import { isHostedProduction } from "./env";
 
 export function isRazorpayConfigured(): boolean {
-  const keyId = process.env.RAZORPAY_KEY_ID;
-  const keySecret = process.env.RAZORPAY_KEY_SECRET;
+  const keyId = process.env.RAZORPAY_KEY_ID?.trim();
+  const keySecret = process.env.RAZORPAY_KEY_SECRET?.trim();
   return Boolean(
     keyId &&
       keySecret &&
@@ -14,10 +15,11 @@ export function isRazorpayConfigured(): boolean {
 
 /**
  * Sandbox payment bypass (DEV_TEST_SIGNATURE) is strictly restricted to
- * local development / localhost testing unless ALLOW_RAZORPAY_SANDBOX=true.
+ * non-hosted local development / localhost testing.
  */
 export function isSandboxPaymentAllowed(): boolean {
   if (isRazorpayConfigured()) return false;
+  if (isHostedProduction()) return false;
   if (process.env.ALLOW_RAZORPAY_SANDBOX === "true") return true;
   if (process.env.NODE_ENV !== "production") return true;
   const nextAuthUrl = process.env.NEXTAUTH_URL || "";

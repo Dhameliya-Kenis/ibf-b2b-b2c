@@ -513,13 +513,20 @@ export default function CartCheckoutPage() {
                       to pay at the counter and collect your products:
                     </p>
                     <div className="rounded-sm border border-[#E2E0D8] bg-white p-3">
-                      <p className="font-bold text-[#1A1A1A]">
-                        {storeSettings?.legalName ?? "Ilentine Beltin Filtec"}
-                      </p>
-                      <p className="mt-0.5 text-[#5C6460]">
-                        {storeSettings?.address ??
-                          "Plot 18, Industrial Formulation Park, Maharashtra 411001"}
-                      </p>
+                      {storeSettings ? (
+                        <>
+                          <p className="font-bold text-[#1A1A1A]">
+                            {storeSettings.legalName}
+                          </p>
+                          <p className="mt-0.5 text-[#5C6460]">
+                            {storeSettings.address || "Shop address configured in Store Settings"}
+                          </p>
+                        </>
+                      ) : (
+                        <p className="text-[#5C6460]">
+                          Loading store pickup details...
+                        </p>
+                      )}
                     </div>
                   </div>
                 ) : (

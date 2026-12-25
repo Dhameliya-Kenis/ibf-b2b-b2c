@@ -30,6 +30,7 @@ import {
   isRazorpayConfigured,
   isSandboxPaymentAllowed,
 } from "@/lib/server/razorpay";
+import { getRazorpayPublicKeyId } from "@/lib/server/env";
 
 export async function POST(req: Request) {
   const auth = await requireAuth(req);
@@ -91,7 +92,7 @@ export async function POST(req: Request) {
         orderId: existingOrder.razorpayOrderId,
         amountPaise: existingOrder.grandTotalPaise,
         currency: "INR",
-        keyId: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "rzp_test_sandbox",
+        keyId: getRazorpayPublicKeyId(),
         testMode: !isRazorpayConfigured(),
       },
     });
@@ -457,7 +458,7 @@ export async function POST(req: Request) {
         orderId: razorpayOrderId,
         amountPaise: finalOrder.grandTotalPaise,
         currency: "INR",
-        keyId: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "rzp_test_sandbox",
+        keyId: getRazorpayPublicKeyId(),
         testMode: !razorpay,
       },
     },
