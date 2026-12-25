@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { NextResponse } from "next/server";
+import { prisma } from "@/lib/server/prisma";
 
 export const dynamic = "force-dynamic";
 
@@ -29,22 +30,38 @@ export async function GET(
     return NextResponse.json({ error: "Unsupported file type" }, { status: 404 });
   }
 
+  const headers: Record<string, string> = {
+    "Content-Type": contentType,
+    "Cache-Control": "public, max-age=31536000, immutable",
+    "X-Content-Type-Options": "nosniff",
+  };
+  if (ext === ".svg") {
+    headers["Content-Security-Policy"] = "sandbox";
+  }
+
   const filePath = path.join(process.cwd(), "public", "uploads", filename);
   try {
     const buffer = await fs.readFile(filePath);
-    const headers: Record<string, string> = {
-      "Content-Type": contentType,
-      "Cache-Control": "public, max-age=31536000, immutable",
-      "X-Content-Type-Options": "nosniff",
-    };
-    if (ext === ".svg") {
-      headers["Content-Security-Policy"] = "sandbox";
-    }
     return new NextResponse(new Uint8Array(buffer), {
       status: 200,
       headers,
     });
   } catch {
-    return NextResponse.json({ error: "File not found" }, { status: 404 });
+    // Fallback to PostgreSQL-backed asset storage for ephemeral containers (Render Free)
+    const dbAsset = await prisma.uploadedAsset.findUnique({
+      where: { filename },
+      select: { dataBase64: true, mimeType: true },
+    });
+    if (!dbAsset) {
+      return NextResponse.json({ error: "File not found" }, { status: 404 });
+    }
+    const bytes = Buffer.from(dbAsset.dataBase64, "base64");
+    return new NextResponse(new Uint8Array(bytes), {
+      status: 200,
+      headers: {
+        ...headers,
+        "Content-Type": dbAsset.mimeType || contentType,
+      },
+    });
   }
 }

@@ -2,6 +2,7 @@ import crypto from "crypto";
 import fs from "fs/promises";
 import path from "path";
 import { NextResponse } from "next/server";
+import { prisma } from "@/lib/server/prisma";
 import { jsonError, requireRole } from "@/lib/server/api-helpers";
 
 const ALLOWED_TYPES = new Map<string, string>([
@@ -36,9 +37,25 @@ export async function POST(req: Request) {
 
   const buffer = Buffer.from(await file.arrayBuffer());
   const filename = `${Date.now()}-${crypto.randomBytes(6).toString("hex")}${ext}`;
-  const uploadsDir = path.join(process.cwd(), "public", "uploads");
-  await fs.mkdir(uploadsDir, { recursive: true });
-  await fs.writeFile(path.join(uploadsDir, filename), buffer);
+
+  // Persist in PostgreSQL so uploads survive ephemeral Free-tier restarts/deploys
+  await prisma.uploadedAsset.create({
+    data: {
+      filename,
+      mimeType: file.type,
+      dataBase64: buffer.toString("base64"),
+      sizeBytes: buffer.length,
+    },
+  });
+
+  // Best-effort local disk cache for fast reads on stateful/local runs
+  try {
+    const uploadsDir = path.join(process.cwd(), "public", "uploads");
+    await fs.mkdir(uploadsDir, { recursive: true });
+    await fs.writeFile(path.join(uploadsDir, filename), buffer);
+  } catch {
+    // Ignore read-only/ephemeral disk errors since DB persistence succeeded
+  }
 
   return NextResponse.json({ url: `/uploads/${filename}` }, { status: 201 });
 }
