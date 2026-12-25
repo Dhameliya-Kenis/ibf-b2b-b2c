@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 960" fill="none">
+      <rect width="800" height="960" fill="#EDEAE1"/>
+      <g stroke="#1A1A1A" stroke-opacity="0.06" stroke-width="1">
+        <line x1="60" y1="0" x2="60" y2="960"/>
+        <line x1="740" y1="0" x2="740" y2="960"/>
+        <line x1="0" y1="90" x2="800" y2="90"/>
+        <line x1="0" y1="840" x2="800" y2="840"/>
+      </g>
+      <circle cx="400" cy="345" r="205" fill="#FAF9F6" fill-opacity="0.68" />
+      
+      <!-- 20L Back Can -->
+      <rect x="355" y="175" width="225" height="310" rx="28" fill="#C85A32"/>
+      <rect x="420" y="138" width="76" height="40" rx="8" fill="#1A1A1A"/>
+      <rect x="385" y="250" width="165" height="140" rx="10" fill="#FAF9F6" fill-opacity="0.9"/>
+      <text x="467" y="315" text-anchor="middle" font-family="monospace" font-weight="700" font-size="34" fill="#1A1A1A">20L</text>
+      <text x="467" y="352" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="16" fill="#5C6460">IBF BULK</text>
+      <!-- 5L Front Can -->
+      <rect x="210" y="265" width="180" height="235" rx="24" fill="#1A1A1A" stroke="#FAF9F6" stroke-width="5"/>
+      <rect x="252" y="232" width="54" height="34" rx="6" fill="#1A1A1A"/>
+      <rect x="235" y="325" width="130" height="105" rx="8" fill="#FAF9F6" fill-opacity="0.94"/>
+      <text x="300" y="382" text-anchor="middle" font-family="monospace" font-weight="700" font-size="30" fill="#1A1A1A">5L / 10L</text>
+      <text x="300" y="410" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="13" fill="#2B4C3F">JERRYCAN</text>
+    
+      <text x="64" y="882" font-family="monospace" font-size="18" fill="#5C6460" letter-spacing="2">IBF-CDG // PACK LINEUP</text>
+      <text x="64" y="914" font-family="sans-serif" font-weight="700" font-size="21" fill="#1A1A1A" letter-spacing="0.4">CITRUS-ACTIVE DISHWASH LIQUID / 1L • 5L • 10L • 20L</text>
+    </svg>

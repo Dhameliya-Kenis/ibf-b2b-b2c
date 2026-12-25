@@ -1,0 +1,44 @@
+import crypto from "crypto";
+import fs from "fs/promises";
+import path from "path";
+import { NextResponse } from "next/server";
+import { jsonError, requireRole } from "@/lib/server/api-helpers";
+
+const ALLOWED_TYPES = new Map<string, string>([
+  ["image/png", ".png"],
+  ["image/jpeg", ".jpg"],
+  ["image/webp", ".webp"],
+  ["image/svg+xml", ".svg"],
+]);
+
+export async function POST(req: Request) {
+  const auth = await requireRole(req, ["ADMIN"]);
+  if ("error" in auth) return auth.error;
+
+  const formData = await req.formData();
+  const file = formData.get("file");
+
+  if (!file || !(file instanceof File)) {
+    return jsonError("Image file is required", 400);
+  }
+
+  const ext = ALLOWED_TYPES.get(file.type);
+  if (!ext) {
+    return jsonError(
+      "Unsupported file type. Upload PNG, JPG, WEBP, or SVG.",
+      415
+    );
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    return jsonError("Image exceeds 5MB limit", 413);
+  }
+
+  const buffer = Buffer.from(await file.arrayBuffer());
+  const filename = `${Date.now()}-${crypto.randomBytes(6).toString("hex")}${ext}`;
+  const uploadsDir = path.join(process.cwd(), "public", "uploads");
+  await fs.mkdir(uploadsDir, { recursive: true });
+  await fs.writeFile(path.join(uploadsDir, filename), buffer);
+
+  return NextResponse.json({ url: `/uploads/${filename}` }, { status: 201 });
+}

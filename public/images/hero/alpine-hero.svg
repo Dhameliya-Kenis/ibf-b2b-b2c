@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1A2622"/>
+      <stop offset="48%" stop-color="#2B4C3F"/>
+      <stop offset="82%" stop-color="#C85A32" stop-opacity="0.78"/>
+      <stop offset="100%" stop-color="#E6D5B8"/>
+    </linearGradient>
+    <linearGradient id="ridgeFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#253932"/>
+      <stop offset="100%" stop-color="#172420"/>
+    </linearGradient>
+    <linearGradient id="ridgeMid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1A2622"/>
+      <stop offset="100%" stop-color="#111815"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <!-- Sun / Alpine glow -->
+  <circle cx="1180" cy="310" r="110" fill="#FAF9F6" fill-opacity="0.16"/>
+  <circle cx="1180" cy="310" r="64" fill="#FAF9F6" fill-opacity="0.32"/>
+  <!-- Topographic contour lines -->
+  <g stroke="#FAF9F6" stroke-opacity="0.08" stroke-width="1.5">
+    <path d="M0 160 Q 400 90 800 170 T 1600 140"/>
+    <path d="M0 210 Q 420 130 820 220 T 1600 185"/>
+    <path d="M0 260 Q 440 175 840 270 T 1600 230"/>
+  </g>
+  <!-- Far Peaks -->
+  <path d="M0 620 L180 430 L340 520 L560 330 L780 480 L980 280 L1210 460 L1410 350 L1600 490 L1600 900 L0 900 Z" fill="url(#ridgeFar)"/>
+  <!-- Snow facets -->
+  <path d="M560 330 L640 420 L585 450 L535 395 Z" fill="#FAF9F6" fill-opacity="0.24"/>
+  <path d="M980 280 L1085 405 L1010 435 L955 365 Z" fill="#FAF9F6" fill-opacity="0.30"/>
+  <!-- Foreground rugged ridge -->
+  <path d="M0 720 L220 560 L430 660 L670 490 L880 630 L1140 510 L1390 640 L1600 540 L1600 900 L0 900 Z" fill="url(#ridgeMid)"/>
+  <!-- Treeline texture -->
+  <path d="M0 800 L1600 770 L1600 900 L0 900 Z" fill="#0F1412"/>
+  <g stroke="#2B4C3F" stroke-opacity="0.35" stroke-width="2">
+    <path d="M80 760 L80 820 M110 750 L110 820 M140 765 L140 820 M1320 740 L1320 820 M1350 730 L1350 820"/>
+  </g>
+</svg>

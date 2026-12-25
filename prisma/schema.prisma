@@ -1,0 +1,385 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserRole {
+  CUSTOMER_B2C
+  BUSINESS_B2B
+  ADMIN
+}
+
+enum B2BApprovalStatus {
+  NONE
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum AddressType {
+  SHIPPING
+  BILLING
+}
+
+enum ProductStatus {
+  ACTIVE
+  DRAFT
+  ARCHIVED
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  EXPIRED
+  DISCARDED
+}
+
+enum PaymentStatus {
+  PENDING
+  CAPTURED
+  FAILED
+  REFUNDED
+}
+
+enum FulfillmentStatus {
+  UNFULFILLED
+  PACKED
+  SHIPPED
+  DELIVERED
+}
+
+enum ReservationStatus {
+  HELD
+  CONFIRMED
+  RELEASED
+  EXPIRED
+}
+
+enum QuoteStatus {
+  OPEN
+  RESPONDED
+  CLOSED
+}
+
+model User {
+  id           String            @id @default(cuid())
+  name         String
+  email        String            @unique
+  passwordHash String
+  phone        String?
+  role         UserRole          @default(CUSTOMER_B2C)
+  b2bStatus    B2BApprovalStatus @default(NONE)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  b2bProfile     B2BProfile?
+  addresses      Address[]
+  cart           Cart?
+  orders         Order[]
+  quoteInquiries QuoteInquiry[]
+}
+
+model B2BProfile {
+  id           String    @id @default(cuid())
+  userId       String    @unique
+  companyName  String
+  gstin        String    @unique
+  stateCode    String
+  contactName  String
+  contactPhone String
+  reviewNotes  String?
+  reviewedAt   DateTime?
+  reviewedById String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Address {
+  id         String      @id @default(cuid())
+  userId     String
+  label      String      @default("Primary")
+  type       AddressType @default(SHIPPING)
+  fullName   String
+  phone      String
+  line1      String
+  line2      String?
+  city       String
+  stateName  String
+  stateCode  String
+  postalCode String
+  country    String      @default("India")
+  isDefault  Boolean     @default(false)
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+}
+
+model Category {
+  id           String    @id @default(cuid())
+  name         String
+  slug         String    @unique
+  description  String?
+  heroImageUrl String?
+  sortOrder    Int       @default(0)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  products Product[]
+}
+
+model Product {
+  id                 String        @id @default(cuid())
+  title              String
+  slug               String        @unique
+  subtitle           String?
+  description        String
+  categoryId         String
+  status             ProductStatus @default(DRAFT)
+  showInHero         Boolean       @default(false)
+  b2cPricePaise      Int
+  b2bBasePricePaise  Int
+  gstRatePercent     Float         @default(18)
+  retailMaxQty       Int           @default(4)
+  moq                Int           @default(5)
+  hsnCode            String?
+  sustainabilityNote String?
+  materialsSpec      String?
+  careSpec           String?
+  originSpec         String?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  category       Category         @relation(fields: [categoryId], references: [id])
+  images         ProductImage[]
+  variants       ProductVariant[]
+  b2bTiers       B2BPriceTier[]
+  quoteInquiries QuoteInquiry[]
+
+  @@index([categoryId, status])
+  @@index([status])
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  url       String
+  altText   String  @default("")
+  isPrimary Boolean @default(false)
+  sortOrder Int     @default(0)
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, sortOrder])
+}
+
+model ProductVariant {
+  id                    String   @id @default(cuid())
+  productId             String
+  sku                   String   @unique
+  size                  String?
+  color                 String?
+  packSize              String?
+  stock                 Int      @default(0)
+  reservedStock         Int      @default(0)
+  b2cPriceOverridePaise Int?
+  b2bPriceOverridePaise Int?
+  retailMaxQtyOverride  Int?
+  moqOverride           Int?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  product      Product                @relation(fields: [productId], references: [id], onDelete: Cascade)
+  cartItems    CartItem[]
+  reservations InventoryReservation[]
+
+  @@index([productId])
+}
+
+model B2BPriceTier {
+  id              String  @id @default(cuid())
+  productId       String
+  minQty          Int
+  maxQty          Int?
+  unitPricePaise  Int
+  discountPercent Float?
+  label           String?
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, minQty])
+}
+
+model Cart {
+  id         String     @id @default(cuid())
+  userId     String?    @unique
+  guestToken String?    @unique
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  user  User?      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items CartItem[]
+}
+
+model CartItem {
+  id        String   @id @default(cuid())
+  cartId    String
+  variantId String
+  quantity  Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  cart    Cart           @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  @@unique([cartId, variantId])
+}
+
+model Order {
+  id                        String            @id @default(cuid())
+  orderNumber               String            @unique
+  userId                    String
+  pricingMode               String
+  paymentMode               String            @default("ONLINE")
+  status                    OrderStatus       @default(PENDING_PAYMENT)
+  paymentStatus             PaymentStatus     @default(PENDING)
+  fulfillmentStatus         FulfillmentStatus @default(UNFULFILLED)
+  idempotencyKey            String            @unique
+  razorpayOrderId           String?           @unique
+  razorpayPaymentId         String?
+  razorpaySignatureVerified Boolean           @default(false)
+  webhookVerified           Boolean           @default(false)
+  sellerStateCode           String
+  buyerStateCode            String
+  taxType                   String
+  subtotalPaise             Int
+  discountSavingsPaise      Int               @default(0)
+  cgstPaise                 Int               @default(0)
+  sgstPaise                 Int               @default(0)
+  igstPaise                 Int               @default(0)
+  totalTaxPaise             Int
+  grandTotalPaise           Int
+  buyerCompanyName          String?
+  buyerGstin                String?
+  shippingAddressJson       Json
+  billingAddressJson        Json
+  trackingNumber            String?
+  carrierName               String?
+  notes                     String?
+  expiresAt                 DateTime?
+  paidAt                    DateTime?
+  createdAt                 DateTime          @default(now())
+  updatedAt                 DateTime          @updatedAt
+
+  user         User                   @relation(fields: [userId], references: [id])
+  items        OrderItem[]
+  reservations InventoryReservation[]
+
+  @@index([userId, createdAt])
+  @@index([status])
+}
+
+model OrderItem {
+  id                   String  @id @default(cuid())
+  orderId              String
+  productId            String?
+  variantId            String?
+  productTitle         String
+  variantLabel         String
+  sku                  String
+  quantity             Int
+  unitPricePaise       Int
+  retailUnitPricePaise Int
+  appliedTierLabel     String
+  gstRatePercent       Float
+  cgstPaise            Int     @default(0)
+  sgstPaise            Int     @default(0)
+  igstPaise            Int     @default(0)
+  lineSubtotalPaise    Int
+  lineTotalPaise       Int
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+}
+
+model InventoryReservation {
+  id        String            @id @default(cuid())
+  orderId   String
+  variantId String
+  quantity  Int
+  status    ReservationStatus @default(HELD)
+  expiresAt DateTime
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  order   Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  @@index([variantId, status, expiresAt])
+  @@index([orderId])
+}
+
+model WebhookEvent {
+  id          String   @id @default(cuid())
+  provider    String   @default("razorpay")
+  eventId     String   @unique
+  eventType   String
+  payloadJson Json
+  processedAt DateTime @default(now())
+}
+
+model QuoteInquiry {
+  id               String      @id @default(cuid())
+  userId           String?
+  productId        String
+  variantId        String?
+  companyName      String
+  contactEmail     String
+  contactPhone     String?
+  requestedQty     Int
+  targetPricePaise Int?
+  notes            String?
+  status           QuoteStatus @default(OPEN)
+  adminResponse    String?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  user    User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+}
+
+model PolicyPage {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  title     String
+  content   String
+  updatedAt DateTime @updatedAt
+  updatedBy String?
+}
+
+model StoreConfig {
+  id                    String   @id @default("default")
+  defaultGstRate        Int      @default(18)
+  razorpayEnabled       Boolean  @default(true)
+  shopPickupAddress     String?
+  authoritySignatureUrl String?
+  updatedBy             String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}

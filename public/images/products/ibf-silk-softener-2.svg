@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 960" fill="none">
+      <rect width="800" height="960" fill="#DFDCD2"/>
+      <g stroke="#1A1A1A" stroke-opacity="0.06" stroke-width="1">
+        <line x1="60" y1="0" x2="60" y2="960"/>
+        <line x1="740" y1="0" x2="740" y2="960"/>
+        <line x1="0" y1="90" x2="800" y2="90"/>
+        <line x1="0" y1="840" x2="800" y2="840"/>
+      </g>
+      <circle cx="400" cy="345" r="205" fill="#FAF9F6" fill-opacity="0.68" stroke="#C85A32" stroke-opacity="0.18" stroke-width="2" stroke-dasharray="8 8"/>
+      
+      <path d="M350 155 L450 155 L485 245 L485 495 Q485 515 465 515 L335 515 Q315 515 315 495 L315 245 Z" fill="#C85A32"/>
+      <rect x="368" y="115" width="64" height="44" rx="8" fill="#2B4C3F"/>
+      <rect x="338" y="275" width="124" height="150" rx="10" fill="#FAF9F6" fill-opacity="0.92"/>
+      <text x="400" y="340" text-anchor="middle" font-family="monospace" font-weight="700" font-size="28" fill="#1A1A1A">1L–20L</text>
+      <text x="400" y="376" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="14" fill="#2B4C3F">ACTIVE PH</text>
+    
+      <text x="64" y="882" font-family="monospace" font-size="18" fill="#5C6460" letter-spacing="2">IBF-BFC // FORMULATION SPEC</text>
+      <text x="64" y="914" font-family="sans-serif" font-weight="700" font-size="21" fill="#1A1A1A" letter-spacing="0.4">ANTI-STATIC LONG-LASTING FIBER COAT</text>
+    </svg>
