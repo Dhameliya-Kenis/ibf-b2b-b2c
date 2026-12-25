@@ -9,10 +9,10 @@ describe("IBF Catalog CSV Parser", () => {
     expect(errors).toEqual([]);
     expect(rows).toHaveLength(3);
     expect(rows[0]?.slug).toBe("ibf-cloth-wash-liquid");
-    expect(rows[0]?.sku).toBe("IBF-CWL-5L");
+    expect(rows[0]?.sku).toBe("IBF-TMPL-5L");
     expect(rows[0]?.retailMaxQty).toBe(4);
-    expect(rows[1]?.sku).toBe("IBF-CWL-10L");
-    expect(rows[2]?.sku).toBe("IBF-CWL-20L");
+    expect(rows[1]?.sku).toBe("IBF-TMPL-10L");
+    expect(rows[2]?.sku).toBe("IBF-TMPL-20L");
     expect(rows[2]?.retailMaxQty).toBe(1);
     expect(rows[2]?.b2cPricePaise).toBe(310000);
     expect(rows[2]?.hsnCode).toBe("34029011");
